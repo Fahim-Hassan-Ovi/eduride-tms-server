@@ -1,0 +1,35 @@
+const Joi = require('joi');
+
+const vehicleSchema = Joi.object({
+  id: Joi.string().required(),
+  name: Joi.string().required(),
+  number: Joi.string().optional().allow(''),
+  regNumber: Joi.string().optional().allow(''),
+  picture: Joi.string().optional().allow(''),
+  lat: Joi.number().optional(),
+  lng: Joi.number().optional(),
+  driver: Joi.string().optional().allow(''),
+  route: Joi.string().optional().allow(''),
+});
+
+const routeSchema = Joi.object({
+  id: Joi.string().required(),
+  name: Joi.string().required(),
+  path: Joi.array().items(Joi.array().length(2).items(Joi.number())).optional(),
+  start: Joi.string().optional().allow(''),
+  end: Joi.string().optional().allow(''),
+  departure: Joi.string().optional().allow(''),
+  arrival: Joi.string().optional().allow(''),
+});
+
+const driverSchema = Joi.object({ id: Joi.string().required(), name: Joi.string().required(), phone: Joi.string().optional().allow(''), email: Joi.string().optional().allow(''), picture: Joi.string().optional().allow('') });
+
+const busSchema = Joi.object({ id: Joi.string().required(), plate: Joi.string().optional().allow(''), vehicleId: Joi.string().optional().allow(''), capacity: Joi.number().optional(), upDriver: Joi.string().optional().allow(''), downDriver: Joi.string().optional().allow(''), route: Joi.string().optional().allow(''), departure: Joi.string().optional().allow('') });
+
+const complaintSchema = Joi.object({ id: Joi.string().required(), student: Joi.string().optional().allow(''), driverId: Joi.string().optional().allow(''), message: Joi.string().required(), status: Joi.string().valid('open','resolved','in_progress').optional(), feedback: Joi.string().optional().allow('') });
+
+const userRegister = Joi.object({ email: Joi.string().email().required(), password: Joi.string().min(8).required(), name: Joi.string().optional().allow(''), role: Joi.string().valid('admin','teacher','student','driver','staff').optional() });
+
+module.exports = { vehicleSchema, routeSchema, driverSchema, busSchema, complaintSchema, userRegister };
+
+
