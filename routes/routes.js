@@ -24,7 +24,11 @@ router.post('/', authMiddleware, requireRole(['admin','staff']), async (req, res
 
 router.put('/:id', authMiddleware, requireRole(['admin','staff']), async (req, res) => {
   const id = req.params.id;
-  const doc = await Route.findOneAndUpdate({ id }, req.body, { new: true }).lean();
+  // Remove MongoDB internal fields
+  const { _id, __v, createdAt, updatedAt, ...bodyWithoutMeta } = req.body;
+  const { error, value } = routeSchema.validate(bodyWithoutMeta);
+  if (error) return res.status(400).json({ error: error.message });
+  const doc = await Route.findOneAndUpdate({ id }, value, { new: true }).lean();
   if (!doc) return res.status(404).json({ error: 'Not found' });
   res.json(doc);
 });

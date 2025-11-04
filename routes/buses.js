@@ -16,7 +16,14 @@ router.get('/', authMiddleware, async (req, res) => {
 });
 
 router.post('/', authMiddleware, requireRole(['admin','staff']), async (req, res) => {
-  const { error, value } = busSchema.validate(req.body);
+  // Convert null to empty string for string fields
+  const cleanBody = Object.fromEntries(
+    Object.entries(req.body).map(([k, v]) => [
+      k, 
+      (['upDriver', 'downDriver', 'plate', 'vehicleId', 'route', 'departure'].includes(k) && v === null) ? '' : v
+    ])
+  );
+  const { error, value } = busSchema.validate(cleanBody);
   if (error) return res.status(400).json({ error: error.message });
   const doc = await Bus.create(value);
   res.json(doc);
@@ -24,7 +31,17 @@ router.post('/', authMiddleware, requireRole(['admin','staff']), async (req, res
 
 router.put('/:id', authMiddleware, requireRole(['admin','staff']), async (req, res) => {
   const id = req.params.id;
-  const doc = await Bus.findOneAndUpdate({ id }, req.body, { new: true }).lean();
+  // Remove MongoDB internal fields and convert null to empty string for string fields
+  const { _id, __v, createdAt, updatedAt, ...bodyWithoutMeta } = req.body;
+  const cleanBody = Object.fromEntries(
+    Object.entries(bodyWithoutMeta).map(([k, v]) => [
+      k, 
+      (['upDriver', 'downDriver', 'plate', 'vehicleId', 'route', 'departure'].includes(k) && v === null) ? '' : v
+    ])
+  );
+  const { error, value } = busSchema.validate(cleanBody);
+  if (error) return res.status(400).json({ error: error.message });
+  const doc = await Bus.findOneAndUpdate({ id }, value, { new: true }).lean();
   if (!doc) return res.status(404).json({ error: 'Not found' });
   res.json(doc);
 });

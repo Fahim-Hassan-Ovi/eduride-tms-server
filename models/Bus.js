@@ -5,7 +5,7 @@ const BusSchema = new mongoose.Schema({
   plate: { type: String },
   vehicleId: { type: String },
   capacity: { type: Number },
-  upDriver: { type: String },
+  upDriver: { type: String, required: false },
   downDriver: { type: String },
   route: { type: String },
   departure: { type: String },

@@ -24,9 +24,25 @@ const routeSchema = Joi.object({
 
 const driverSchema = Joi.object({ id: Joi.string().required(), name: Joi.string().required(), phone: Joi.string().optional().allow(''), email: Joi.string().optional().allow(''), picture: Joi.string().optional().allow('') });
 
-const busSchema = Joi.object({ id: Joi.string().required(), plate: Joi.string().optional().allow(''), vehicleId: Joi.string().optional().allow(''), capacity: Joi.number().optional(), upDriver: Joi.string().optional().allow(''), downDriver: Joi.string().optional().allow(''), route: Joi.string().optional().allow(''), departure: Joi.string().optional().allow('') });
+const busSchema = Joi.object({ 
+  id: Joi.string().required(), 
+  plate: Joi.string().optional().allow('', null).default(''), 
+  vehicleId: Joi.string().optional().allow('', null).default(''), 
+  capacity: Joi.number().optional(), 
+  upDriver: Joi.string().optional().allow('', null).default(''), 
+  downDriver: Joi.string().optional().allow('', null).default(''), 
+  route: Joi.string().optional().allow('', null).default(''), 
+  departure: Joi.string().optional().allow('', null).default('') 
+});
 
-const complaintSchema = Joi.object({ id: Joi.string().required(), student: Joi.string().optional().allow(''), driverId: Joi.string().optional().allow(''), message: Joi.string().required(), status: Joi.string().valid('open','resolved','in_progress').optional(), feedback: Joi.string().optional().allow('') });
+const complaintSchema = Joi.object({ 
+  id: Joi.string().required(), 
+  student: Joi.string().optional().allow('', null).default(''), 
+  driverId: Joi.string().optional().allow('', null).default(''), 
+  message: Joi.string().required(), 
+  status: Joi.string().valid('open','resolved','in_progress').optional().default('open'), 
+  feedback: Joi.string().optional().allow('', null).default('') 
+});
 
 const userRegister = Joi.object({ email: Joi.string().email().required(), password: Joi.string().min(8).required(), name: Joi.string().optional().allow(''), role: Joi.string().valid('admin','teacher','student','driver','staff').optional() });
 

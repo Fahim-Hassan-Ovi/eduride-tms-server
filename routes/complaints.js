@@ -16,7 +16,14 @@ router.get('/', authMiddleware, async (req, res) => {
 });
 
 router.post('/', authMiddleware, async (req, res) => {
-  const { error, value } = complaintSchema.validate(req.body);
+  // Convert null to empty string for string fields
+  const cleanBody = Object.fromEntries(
+    Object.entries(req.body).map(([k, v]) => [
+      k, 
+      (['student', 'driverId', 'feedback'].includes(k) && v === null) ? '' : v
+    ])
+  );
+  const { error, value } = complaintSchema.validate(cleanBody);
   if (error) return res.status(400).json({ error: error.message });
   const doc = await Complaint.create(value);
   res.json(doc);
@@ -24,7 +31,18 @@ router.post('/', authMiddleware, async (req, res) => {
 
 router.put('/:id', authMiddleware, requireRole(['admin','staff']), async (req, res) => {
   const id = req.params.id;
-  const doc = await Complaint.findOneAndUpdate({ id }, req.body, { new: true }).lean();
+  // Remove MongoDB internal fields
+  const { _id, __v, createdAt, updatedAt, ...bodyWithoutMeta } = req.body;
+  // Only validate updatable fields (feedback and status)
+  const updateData = {};
+  if (bodyWithoutMeta.feedback !== undefined) updateData.feedback = bodyWithoutMeta.feedback || '';
+  if (bodyWithoutMeta.status !== undefined) {
+        if (!['open', 'resolved', 'in_progress'].includes(bodyWithoutMeta.status)) {
+          return res.status(400).json({ error: 'Invalid status. Must be open, resolved, or in_progress' });
+        }
+        updateData.status = bodyWithoutMeta.status;
+      }
+  const doc = await Complaint.findOneAndUpdate({ id }, updateData, { new: true }).lean();
   if (!doc) return res.status(404).json({ error: 'Not found' });
   res.json(doc);
 });
