@@ -61,6 +61,7 @@ app.use('/api/routes', require('./routes/routes'));
 app.use('/api/drivers', require('./routes/drivers'));
 app.use('/api/buses', require('./routes/buses'));
 app.use('/api/complaints', require('./routes/complaints'));
+app.use('/api/users', require('./routes/users'));
 
 app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
 
