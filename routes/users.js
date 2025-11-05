@@ -4,6 +4,12 @@ const { authMiddleware, requireRole } = require('../middleware/auth');
 
 const router = express.Router();
 
+// List drivers (accessible to all authenticated users)
+router.get('/drivers', authMiddleware, async (req, res) => {
+  const items = await User.find({ role: 'driver' }).select('name email phone picture').lean();
+  res.json({ items });
+});
+
 // List users (admin/staff)
 router.get('/', authMiddleware, requireRole(['admin','staff']), async (req, res) => {
   const q = req.query.q || '';
@@ -44,6 +50,17 @@ router.put('/:id/location', authMiddleware, async (req, res) => {
   // Check permissions: admin/staff can update any, users can only update their own
   if (user.role !== 'admin' && user.role !== 'staff' && user._id.toString() !== id) {
     return res.status(403).json({ error: 'Forbidden: Can only update own location' });
+  }
+  
+  // Allow clearing location by setting lat/lng to null
+  if (lat === null && lng === null) {
+    const doc = await User.findByIdAndUpdate(
+      id,
+      { $unset: { location: 1 } },
+      { new: true }
+    ).select('-passwordHash').lean();
+    if (!doc) return res.status(404).json({ error: 'Not found' });
+    return res.json(doc);
   }
   
   if (typeof lat !== 'number' || typeof lng !== 'number') {

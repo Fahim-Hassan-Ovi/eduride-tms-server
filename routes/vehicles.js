@@ -25,8 +25,8 @@ router.post('/', authMiddleware, requireRole(['admin','staff']), async (req, res
 
 router.put('/:id', authMiddleware, requireRole(['admin','staff']), async (req, res) => {
   const id = req.params.id;
-  // Remove MongoDB internal fields
-  const { _id, __v, createdAt, updatedAt, ...bodyWithoutMeta } = req.body;
+  // Remove MongoDB internal fields and invalid fields (lat, lng, driver, route - these don't belong to Vehicle model)
+  const { _id, __v, createdAt, updatedAt, lat, lng, driver, route, ...bodyWithoutMeta } = req.body;
   const { error, value } = vehicleSchema.validate(bodyWithoutMeta);
   if (error) return res.status(400).json({ error: error.message });
   const doc = await Vehicle.findOneAndUpdate({ id }, value, { new: true, upsert: false }).lean();
