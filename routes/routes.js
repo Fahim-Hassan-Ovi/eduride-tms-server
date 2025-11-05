@@ -26,9 +26,23 @@ router.put('/:id', authMiddleware, requireRole(['admin','staff']), async (req, r
   const id = req.params.id;
   // Remove MongoDB internal fields
   const { _id, __v, createdAt, updatedAt, ...bodyWithoutMeta } = req.body;
-  const { error, value } = routeSchema.validate(bodyWithoutMeta);
-  if (error) return res.status(400).json({ error: error.message });
-  const doc = await Route.findOneAndUpdate({ id }, value, { new: true }).lean();
+  // Only update fields that are provided
+  const updateData = {};
+  if (bodyWithoutMeta.name !== undefined) updateData.name = bodyWithoutMeta.name;
+  if (bodyWithoutMeta.path !== undefined) updateData.path = bodyWithoutMeta.path;
+  if (bodyWithoutMeta.stops !== undefined) updateData.stops = bodyWithoutMeta.stops;
+  if (bodyWithoutMeta.start !== undefined) updateData.start = bodyWithoutMeta.start || '';
+  if (bodyWithoutMeta.end !== undefined) updateData.end = bodyWithoutMeta.end || '';
+  if (bodyWithoutMeta.departure !== undefined) updateData.departure = bodyWithoutMeta.departure || '';
+  if (bodyWithoutMeta.arrival !== undefined) updateData.arrival = bodyWithoutMeta.arrival || '';
+  
+  // Validate only if we have required fields
+  if (updateData.name || Object.keys(updateData).length === 0) {
+    const { error } = routeSchema.validate({ id, ...updateData }, { allowUnknown: true });
+    if (error) return res.status(400).json({ error: error.message });
+  }
+  
+  const doc = await Route.findOneAndUpdate({ id }, updateData, { new: true }).lean();
   if (!doc) return res.status(404).json({ error: 'Not found' });
   res.json(doc);
 });

@@ -6,14 +6,55 @@ const router = express.Router();
 
 // List users (admin/staff)
 router.get('/', authMiddleware, requireRole(['admin','staff']), async (req, res) => {
-  const items = await User.find().select('-passwordHash').lean();
+  const q = req.query.q || '';
+  const filter = q ? { 
+    $or: [
+      { name: new RegExp(q, 'i') }, 
+      { email: new RegExp(q, 'i') },
+      { role: new RegExp(q, 'i') }
+    ] 
+  } : {};
+  const items = await User.find(filter).select('-passwordHash').lean();
   res.json({ items });
+});
+
+// Get single user
+router.get('/:id', authMiddleware, requireRole(['admin','staff']), async (req, res) => {
+  const id = req.params.id;
+  const doc = await User.findById(id).select('-passwordHash').lean();
+  if (!doc) return res.status(404).json({ error: 'Not found' });
+  res.json(doc);
 });
 
 // Update user
 router.put('/:id', authMiddleware, requireRole(['admin','staff']), async (req, res) => {
   const id = req.params.id;
-  const doc = await User.findByIdAndUpdate(id, req.body, { new: true }).select('-passwordHash').lean();
+  const { _id, __v, createdAt, updatedAt, passwordHash, ...bodyWithoutMeta } = req.body;
+  const doc = await User.findByIdAndUpdate(id, bodyWithoutMeta, { new: true }).select('-passwordHash').lean();
+  if (!doc) return res.status(404).json({ error: 'Not found' });
+  res.json(doc);
+});
+
+// Update user location (for drivers themselves)
+router.put('/:id/location', authMiddleware, async (req, res) => {
+  const id = req.params.id;
+  const { lat, lng } = req.body;
+  const user = req.user;
+  
+  // Check permissions: admin/staff can update any, users can only update their own
+  if (user.role !== 'admin' && user.role !== 'staff' && user._id.toString() !== id) {
+    return res.status(403).json({ error: 'Forbidden: Can only update own location' });
+  }
+  
+  if (typeof lat !== 'number' || typeof lng !== 'number') {
+    return res.status(400).json({ error: 'lat and lng must be numbers' });
+  }
+  
+  const doc = await User.findByIdAndUpdate(
+    id,
+    { location: { lat, lng, lastUpdated: new Date() } },
+    { new: true }
+  ).select('-passwordHash').lean();
   if (!doc) return res.status(404).json({ error: 'Not found' });
   res.json(doc);
 });

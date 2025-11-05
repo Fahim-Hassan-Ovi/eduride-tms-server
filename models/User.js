@@ -5,6 +5,13 @@ const UserSchema = new mongoose.Schema({
   passwordHash: { type: String, required: true },
   name: { type: String },
   role: { type: String, enum: ['admin','teacher','student','driver','staff'], default: 'student' },
+  phone: { type: String },
+  picture: { type: String }, // Base64 encoded image or URL
+  location: {
+    lat: { type: Number },
+    lng: { type: Number },
+    lastUpdated: { type: Date }
+  }
 }, { timestamps: true });
 
 module.exports = mongoose.model('User', UserSchema);

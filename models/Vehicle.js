@@ -6,10 +6,7 @@ const VehicleSchema = new mongoose.Schema({
   number: { type: String },
   regNumber: { type: String },
   picture: { type: String },
-  lat: { type: Number, default: 0 },
-  lng: { type: Number, default: 0 },
-  driver: { type: String },
-  route: { type: String },
+  // Removed driver and route - these belong to Bus instances, not Vehicle templates
 }, { timestamps: true });
 
 module.exports = mongoose.model('Vehicle', VehicleSchema);
