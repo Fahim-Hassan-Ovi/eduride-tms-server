@@ -36,7 +36,10 @@ const busSchema = Joi.object({
   upDriver: Joi.string().optional().allow('', null).default(''), 
   downDriver: Joi.string().optional().allow('', null).default(''), 
   route: Joi.string().optional().allow('', null).default(''), 
-  departure: Joi.string().optional().allow('', null).default('') 
+  departure: Joi.string().optional().allow('', null).default(''), 
+  stops: Joi.array().items(Joi.string()).optional().default([]),
+  studentBus: Joi.boolean().optional().default(false),
+  staffBus: Joi.boolean().optional().default(false)
 });
 
 const complaintSchema = Joi.object({ 
