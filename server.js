@@ -4,14 +4,17 @@ const helmet = require('helmet');
 const morgan = require('morgan');
 const dotenv = require('dotenv');
 const mongoose = require('mongoose');
+const path = require('path');
 
 dotenv.config();
 
 const app = express();
 app.use(helmet());
 app.use(cors());
+app.use('/api/payments/webhook', express.raw({ type: 'application/json' }));
 app.use(express.json());
 app.use(morgan('dev'));
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 const PORT = process.env.PORT || 4000;
 const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/transport_mgt_dev';
@@ -30,6 +33,7 @@ const Route = require('./models/Route');
 const Bus = require('./models/Bus');
 const Complaint = require('./models/Complaint');
 const User = require('./models/User');
+const BusRequest = require('./models/BusRequest');
 
 // seed small mock data if empty
 async function seedIfEmpty() {
@@ -61,6 +65,9 @@ app.use('/api/routes', require('./routes/routes'));
 app.use('/api/buses', require('./routes/buses'));
 app.use('/api/complaints', require('./routes/complaints'));
 app.use('/api/users', require('./routes/users'));
+// Payments (dev + stripe integration)
+app.use('/api/payments', require('./routes/payments'));
+app.use('/api/bus-requests', require('./routes/busRequests'));
 
 app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
 

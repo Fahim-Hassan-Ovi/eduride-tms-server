@@ -7,6 +7,7 @@ const UserSchema = new mongoose.Schema({
   role: { type: String, enum: ['admin','teacher','student','driver','staff'], default: 'student' },
   phone: { type: String },
   picture: { type: String }, // Base64 encoded image or URL
+  subscriptionValidUntil: { type: Date },
   location: {
     lat: { type: Number },
     lng: { type: Number },

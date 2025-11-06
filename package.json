@@ -16,11 +16,12 @@
     "joi": "^17.9.2",
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^7.4.0",
-    "morgan": "^1.10.0"
+    "morgan": "^1.10.0",
+    "pdfkit": "^0.17.2",
+    "sslcommerz-nodejs": "^1.0.8",
+    "stripe": "^19.2.1"
   },
   "devDependencies": {
     "nodemon": "^2.0.22"
   }
 }
-
-
