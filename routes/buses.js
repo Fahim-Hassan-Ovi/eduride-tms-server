@@ -8,6 +8,19 @@ const { authMiddleware, requireRole } = require('../middleware/auth');
 
 const router = express.Router();
 
+
+/* ✅ Allow CORS for all routes under /api/auth */
+router.use(cors({
+  origin: '*',
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+}));
+
+/* ✅ Handle preflight requests explicitly */
+router.options('*', cors());
+
+
+
 router.use(cors({ origin: '*' }));
 
 
