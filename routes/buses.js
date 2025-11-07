@@ -1,4 +1,5 @@
 const express = require('express');
+const cors = require('cors');
 const { busSchema } = require('../validators');
 const Bus = require('../models/Bus');
 const BusRequest = require('../models/BusRequest');
@@ -6,6 +7,9 @@ const User = require('../models/User');
 const { authMiddleware, requireRole } = require('../middleware/auth');
 
 const router = express.Router();
+
+router.use(cors({ origin: '*' }));
+
 
 router.get('/', authMiddleware, async (req, res) => {
   const q = req.query.q || '';

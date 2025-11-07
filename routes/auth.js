@@ -1,11 +1,16 @@
 const express = require('express');
 const bcrypt = require('bcrypt');
+const cors = require('cors');
 const jwt = require('jsonwebtoken');
 const { userRegister } = require('../validators');
 const User = require('../models/User');
 
 const router = express.Router();
 const jwtSecret = process.env.JWT_SECRET || 'dev_secret';
+
+
+router.use(cors({ origin: '*' }));
+
 
 router.post('/register', async (req, res) => {
   const { error, value } = userRegister.validate(req.body);
