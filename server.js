@@ -17,7 +17,57 @@ const app = express();
 // }));
 // app.options('*', cors()); // Handle preflight requests
 
-app.use(cors());
+// configure CORS: allow localhost, Netlify frontend and the Vercel API domain
+const allowedOrigins = [
+  'http://localhost:5173',
+  'https://incandescent-klepon-742b20.netlify.app',
+  'https://transport-mgt-api-git-payment-efc983-rafeed-mohammads-projects.vercel.app'
+];
+
+const corsOptions = {
+  origin: (origin, callback) => {
+    console.log('CORS check origin:', origin);
+    // allow requests with no origin (server-to-server, curl)
+    if (!origin) return callback(null, true);
+
+    // Exact match allowlist
+    if (allowedOrigins.includes(origin)) return callback(null, true);
+
+    // Helpful permissive checks for common deploy hosts (Netlify/Vercel)
+    // allows preview domains like *.netlify.app and *.vercel.app as long as
+    // you accept that behaviour for your deployment environment.
+    if (origin.includes('.netlify.app') || origin.includes('.vercel.app') || origin.includes('localhost')) {
+      return callback(null, true);
+    }
+
+    // fallback: if a FRONTEND_URL env var is set, allow it
+    if (process.env.FRONTEND_URL && origin === process.env.FRONTEND_URL) return callback(null, true);
+
+    // otherwise reject the origin
+    return callback(new Error('CORS policy: origin not allowed'));
+  },
+  methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
+  credentials: true,
+  optionsSuccessStatus: 204
+};
+
+app.use(cors(corsOptions));
+app.options('*', cors(corsOptions));
+
+// Explicitly respond to OPTIONS requests early with the CORS headers set.
+// Some hosting environments may route preflight differently; this ensures
+// the headers are present even if other middleware/routes do not run.
+app.use((req, res, next) => {
+  if (req.method === 'OPTIONS') {
+    res.set('Access-Control-Allow-Origin', req.headers.origin || '*');
+    res.set('Access-Control-Allow-Methods', 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS');
+    res.set('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With');
+    if (corsOptions.credentials) res.set('Access-Control-Allow-Credentials', 'true');
+    return res.sendStatus(204);
+  }
+  next();
+});
 
 
 
