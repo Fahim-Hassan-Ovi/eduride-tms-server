@@ -10,7 +10,19 @@ dotenv.config();
 
 const app = express();
 app.use(helmet());
-app.use(cors());
+// configure CORS to allow localhost (dev) and the Vercel API domain
+const allowedOrigins = [
+  'http://localhost:5173',
+  'https://transport-mgt-api-git-payment-efc983-rafeed-mohammads-projects.vercel.app'
+];
+app.use(cors({
+  origin: (origin, callback) => {
+    // allow requests with no origin (mobile apps, curl, server-to-server)
+    if (!origin) return callback(null, true);
+    if (allowedOrigins.indexOf(origin) !== -1) return callback(null, true);
+    return callback(new Error('CORS policy: origin not allowed'));
+  }
+}));
 app.use('/api/payments/webhook', express.raw({ type: 'application/json' }));
 app.use(express.json());
 app.use(morgan('dev'));
@@ -18,13 +30,6 @@ app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 const PORT = process.env.PORT || 4000;
 const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/transport_mgt_dev';
-
-// connect
-mongoose.connect(MONGODB_URI, { useNewUrlParser: true, useUnifiedTopology: true }).then(() => {
-  console.log('Connected to MongoDB');
-}).catch(err => {
-  console.error('MongoDB connection error', err);
-});
 
 // load models from separate files
 const Vehicle = require('./models/Vehicle');
@@ -54,7 +59,70 @@ async function seedIfEmpty() {
   // Drivers are now created via User management
 }
 
-mongoose.connection.once('open', () => seedIfEmpty());
+// connect
+mongoose.connect(MONGODB_URI, { useNewUrlParser: true, useUnifiedTopology: true })
+  .then(() => {
+    console.log('mongoose.connect() resolved');
+  })
+  .catch(err => {
+    console.error('mongoose.connect() error', err);
+  });
+
+// connection events and startup tasks
+mongoose.connection.on('connected', () => {
+  try {
+    console.log('Mongoose connected to host:', mongoose.connection.host, 'db:', mongoose.connection.name);
+  } catch (e) {
+    console.log('Mongoose connected (details unavailable)');
+  }
+});
+
+mongoose.connection.on('error', (err) => {
+  console.error('Mongoose connection error:', err);
+});
+
+mongoose.connection.once('open', async () => {
+  try {
+    console.log('MongoDB connection OPEN');
+    const cols = await mongoose.connection.db.listCollections().toArray();
+    console.log('Existing collections:', (cols.map(c => c.name).join(', ') || '<none>'));
+
+    await seedIfEmpty();
+
+    // bootstrap admin user always (env-provided credentials)
+    await (async function bootstrapAdminIfNeeded() {
+      const adminEmail = process.env.ADMIN_EMAIL;
+      const adminPassword = process.env.ADMIN_PASSWORD;
+      if (!adminEmail || !adminPassword) {
+        console.log('ADMIN_EMAIL or ADMIN_PASSWORD not set - skipping admin bootstrap');
+        return;
+      }
+      try {
+        const existing = await User.findOne({ email: adminEmail });
+        if (existing) {
+          console.log('Admin user already exists:', adminEmail);
+          return;
+        }
+        const bcrypt = require('bcrypt');
+        const name = process.env.ADMIN_NAME || 'Admin';
+        const phone = process.env.ADMIN_PHONE || '';
+        const passwordHash = await bcrypt.hash(adminPassword, 10);
+        const admin = await User.create({
+          email: adminEmail,
+          passwordHash,
+          name,
+          role: 'admin',
+          phone
+        });
+        console.log('Bootstrapped admin user:', adminEmail);
+      } catch (err) {
+        console.error('Failed to bootstrap admin user:', err);
+      }
+    })();
+  } catch (err) {
+    console.error('Startup tasks failed:', err);
+  }
+});
 
 // mount routers
 app.use('/api/auth', require('./routes/auth'));
