@@ -24,7 +24,18 @@ app.use(helmet());
 //   }
 // }));
 
-app.use(cors({ origin: '*' }));
+app.use(cors({
+  origin: '*',
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+}));
+app.options('*', cors()); // Handle preflight requests
+
+// ✅ Body Parsers
+app.use('/api/payments/webhook', express.raw({ type: 'application/json' }));
+app.use(express.json());
+
+
 
 app.use('/api/payments/webhook', express.raw({ type: 'application/json' }));
 app.use(express.json());
