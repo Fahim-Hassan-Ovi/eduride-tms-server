@@ -13,7 +13,7 @@ app.use(helmet());
 // configure CORS to allow localhost (dev) and the Vercel API domain
 const allowedOrigins = [
   'http://localhost:5173',
-  'https://transport-mgt-api-git-payment-efc983-rafeed-mohammads-projects.vercel.app'
+  'https://incandescent-klepon-742b20.netlify.app'
 ];
 app.use(cors({
   origin: (origin, callback) => {
