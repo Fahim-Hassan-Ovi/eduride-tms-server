@@ -9,6 +9,15 @@ const path = require('path');
 dotenv.config();
 
 const app = express();
+
+app.use(cors({
+  origin: '*',
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+}));
+app.options('*', cors()); // Handle preflight requests
+
+
 app.use(helmet());
 // configure CORS to allow localhost (dev) and the Vercel API domain
 // const allowedOrigins = [
@@ -23,19 +32,6 @@ app.use(helmet());
 //     return callback(new Error('CORS policy: origin not allowed'));
 //   }
 // }));
-
-app.use(cors({
-  origin: '*',
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization'],
-}));
-app.options('*', cors()); // Handle preflight requests
-
-// ✅ Body Parsers
-app.use('/api/payments/webhook', express.raw({ type: 'application/json' }));
-app.use(express.json());
-
-
 
 app.use('/api/payments/webhook', express.raw({ type: 'application/json' }));
 app.use(express.json());
