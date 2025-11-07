@@ -11,18 +11,21 @@ dotenv.config();
 const app = express();
 app.use(helmet());
 // configure CORS to allow localhost (dev) and the Vercel API domain
-const allowedOrigins = [
-  'http://localhost:5173',
-  'https://incandescent-klepon-742b20.netlify.app'
-];
-app.use(cors({
-  origin: (origin, callback) => {
-    // allow requests with no origin (mobile apps, curl, server-to-server)
-    if (!origin) return callback(null, true);
-    if (allowedOrigins.indexOf(origin) !== -1) return callback(null, true);
-    return callback(new Error('CORS policy: origin not allowed'));
-  }
-}));
+// const allowedOrigins = [
+//   'http://localhost:5173',
+//   'https://incandescent-klepon-742b20.netlify.app'
+// ];
+// app.use(cors({
+//   origin: (origin, callback) => {
+//     // allow requests with no origin (mobile apps, curl, server-to-server)
+//     if (!origin) return callback(null, true);
+//     if (allowedOrigins.indexOf(origin) !== -1) return callback(null, true);
+//     return callback(new Error('CORS policy: origin not allowed'));
+//   }
+// }));
+
+app.use(cors({ origin: '*' }));
+
 app.use('/api/payments/webhook', express.raw({ type: 'application/json' }));
 app.use(express.json());
 app.use(morgan('dev'));
