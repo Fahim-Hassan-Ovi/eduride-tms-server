@@ -17,6 +17,7 @@
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^7.4.0",
     "morgan": "^1.10.0",
+    "multer": "^2.0.2",
     "pdfkit": "^0.17.2",
     "sslcommerz-nodejs": "^1.0.8",
     "stripe": "^19.2.1"

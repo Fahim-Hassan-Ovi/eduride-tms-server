@@ -111,7 +111,8 @@ router.put('/:id', authMiddleware, requireRole(['admin', 'staff']), async (req, 
     request.assignedPassengers = passengers.map((p) => ({
       userId: p._id,
       name: p.name,
-      email: p.email
+      email: p.email,
+      role: p.role || 'student'
     }));
 
     request.approvedBy = req.user._id;
@@ -120,6 +121,29 @@ router.put('/:id', authMiddleware, requireRole(['admin', 'staff']), async (req, 
     request.adminNotes = normalizeString(adminNotes);
 
     await request.save();
+
+    // If request approved and assigned to a bus, merge assigned passengers into the Bus document
+    try {
+      if (request.status === 'approved' && request.assignedBusId) {
+        const busDoc = await Bus.findOne({ id: request.assignedBusId });
+        if (busDoc) {
+          // Merge existing assignedPassengers with new ones from the request, dedupe by userId
+          const existing = Array.isArray(busDoc.assignedPassengers) ? busDoc.assignedPassengers : [];
+          const mergedById = {};
+          existing.forEach(p => {
+            if (p && p.userId) mergedById[String(p.userId)] = { userId: p.userId, name: p.name, email: p.email, role: p.role || 'student' };
+          });
+          (request.assignedPassengers || []).forEach(p => {
+            if (p && p.userId) mergedById[String(p.userId)] = { userId: p.userId, name: p.name, email: p.email, role: p.role || p.role || 'student' };
+          });
+          const merged = Object.values(mergedById);
+          busDoc.assignedPassengers = merged;
+          await busDoc.save();
+        }
+      }
+    } catch (err) {
+      console.warn('Failed to merge assigned passengers into Bus document:', err.message || err);
+    }
 
     const updated = await BusRequest.findById(id)
       .populate('requester', 'name email role picture')

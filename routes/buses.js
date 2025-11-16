@@ -108,7 +108,7 @@ router.post('/', authMiddleware, requireRole(['admin','staff']), async (req, res
 router.put('/:id', authMiddleware, requireRole(['admin','staff']), async (req, res) => {
   const id = req.params.id;
   // Remove MongoDB internal fields, enriched fields (lat, lng, driver names), and convert null to empty string for string fields
-  const { _id, __v, createdAt, updatedAt, lat, lng, upDriverName, downDriverName, ...bodyWithoutMeta } = req.body;
+  const { _id, __v, createdAt, updatedAt, lat, lng, upDriverName, downDriverName, assignedPassengers, studentCount, staffCount, ...bodyWithoutMeta } = req.body;
   const cleanBody = Object.fromEntries(
     Object.entries(bodyWithoutMeta).map(([k, v]) => [
       k, 
