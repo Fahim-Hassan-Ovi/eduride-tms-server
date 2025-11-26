@@ -41,6 +41,22 @@ router.put('/:id', authMiddleware, requireRole(['admin','staff']), async (req, r
   res.json(doc);
 });
 
+// Delete user
+router.delete('/:id', authMiddleware, requireRole(['admin','staff']), async (req, res) => {
+  const id = req.params.id;
+
+  try {
+    const user = await User.findByIdAndDelete(id);
+    if (!user) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+    return res.json({ message: 'User deleted successfully' });
+  } catch (e) {
+    console.error('Delete user error:', e);
+    return res.status(500).json({ error: 'Failed to delete user' });
+  }
+});
+
 // Update user location (for drivers themselves)
 router.put('/:id/location', authMiddleware, async (req, res) => {
   const id = req.params.id;

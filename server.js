@@ -199,8 +199,6 @@ app.use('/api/routes', require('./routes/routes'));
 app.use('/api/buses', require('./routes/buses'));
 app.use('/api/complaints', require('./routes/complaints'));
 app.use('/api/users', require('./routes/users'));
-// Payments (dev + stripe integration)
-app.use('/api/payments', require('./routes/payments'));
 app.use('/api/bus-requests', require('./routes/busRequests'));
 
 app.get('/api/health', (req, res) => res.json({ status: 'ok' }));

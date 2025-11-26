@@ -8,7 +8,6 @@ const User = require('../models/User');
 const router = express.Router();
 const jwtSecret = process.env.JWT_SECRET || 'dev_secret';
 
-
 /* ✅ Allow CORS for all routes under /api/auth */
 router.use(cors({
   origin: '*',
@@ -51,6 +50,7 @@ router.post('/login', async (req, res) => {
   const token = jwt.sign({ id: user._id }, jwtSecret, { expiresIn: '7d' });
   res.json({ token, user: { id: user._id, email: user.email, name: user.name, role: user.role } });
 });
+
 
 module.exports = router;
 
