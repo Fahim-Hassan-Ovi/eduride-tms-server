@@ -20,8 +20,7 @@ const app = express();
 // configure CORS: allow localhost, Netlify frontend and the Vercel API domain
 const allowedOrigins = [
   'http://localhost:5173',
-  'https://incandescent-klepon-742b20.netlify.app',
-  'https://transport-mgt-api-git-payment-efc983-rafeed-mohammads-projects.vercel.app'
+  'https://eduride-tms.netlify.app/'
 ];
 
 const corsOptions = {
